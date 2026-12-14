@@ -113,7 +113,6 @@
             brotliSupport = false;
             zstdSupport = false;
             ldapSupport = false;
-            rtmpSupport = false;
             http3Support = false;
             websocketSupport = false;
           };
