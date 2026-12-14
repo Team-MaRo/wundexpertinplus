@@ -55,7 +55,7 @@ export default defineConfig({
     // the dev/build pipeline before reactRouter() runs.
     ...(isCloudflare && !isVitest
       ? [
-          cloudflare({viteEnvironment: {name: 'ssr'}})]
+          cloudflare()]
       : []),
     tailwindcss(),
     // Pulls year(s) + holder from LICENSE.txt and exposes them as
@@ -106,6 +106,8 @@ export default defineConfig({
         ]
       : []),
   ],
+  // Worker source maps land in the Build Output, which `cf deploy` uploads.
+  ...(isCloudflare ? {environments: {ssr: {build: {sourcemap: true}}}} : {}),
   resolve: {
     tsconfigPaths: true,
     alias: {
