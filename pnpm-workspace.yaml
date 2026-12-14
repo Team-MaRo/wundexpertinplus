@@ -4,7 +4,7 @@ allowBuilds:
   esbuild: true
   sharp: true
   # workerd ships prebuilt binaries; its optional postinstall build script is
-  # not needed for `wrangler types` / `wrangler deploy`, so keep it off (also
+  # not needed for `cf workers types` / `cf deploy`, so keep it off (also
   # avoids running a native build in the Nix pnpm.fetchDeps closure).
   workerd: false
 
