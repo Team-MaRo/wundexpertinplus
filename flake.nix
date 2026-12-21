@@ -47,7 +47,7 @@
               inherit (finalAttrs) pname version src;
               pnpm = pkgs.pnpm_12;
               fetcherVersion = 5;
-              hash = "sha256-1wY/WWisCKOxGUbPFnpL7WaJcfs9soEZfaWwh7Z/baA=";
+              hash = "sha256-wnLwDM+R55hYeZuc6UjjX5Qy5QeWjGItV60U7GeLCdY=";
             };
 
             # Skip fixupPhase. patchShebangs / patchELF would rewrite every
