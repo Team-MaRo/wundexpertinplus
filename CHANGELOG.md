@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.5](https://github.com/Team-MaRo/wundexpertinplus/compare/2.3.4...2.3.5) (2026-12-23)
+
+
+### 🐛 Bug Fixes
+
+* build nix image with pnpm 11 and patch vulnerable deps ([00aa9d6](https://github.com/Team-MaRo/wundexpertinplus/commit/00aa9d6987b1394ddebf647315d8ca1f9008d406))
+* bump wrangler and refresh lockfile to clear audit advisories ([c052536](https://github.com/Team-MaRo/wundexpertinplus/commit/c052536a34d5aa0f46bd7165b075a2de01607dc6))
+* drop removed rtmpSupport from curl override ([092d48c](https://github.com/Team-MaRo/wundexpertinplus/commit/092d48c94721a3fda5431ec0274bb44997ee466b))
+* emit SPA 404.html via buildEnd hook; fix stale eslint-disable rule names ([f9a570a](https://github.com/Team-MaRo/wundexpertinplus/commit/f9a570adf5f3c2d018eb18c993e894cfb78551e9))
+* patch vulnerable cross-spawn ([72e9046](https://github.com/Team-MaRo/wundexpertinplus/commit/72e90464add316bc4240d4e96606e84ca6e0c648))
+* patch vulnerable semver ([9ba7366](https://github.com/Team-MaRo/wundexpertinplus/commit/9ba7366c34116454640d4e6fe53f943e50e5f39e))
+* update katex and minimatch to patched versions ([e83f0a2](https://github.com/Team-MaRo/wundexpertinplus/commit/e83f0a2918d09b7b6f43e3389409b13fe8d62c00))
+* upgrade pnpm deps fetcher to version 5 ([233d5fa](https://github.com/Team-MaRo/wundexpertinplus/commit/233d5fa849ced53414dedc1f2680823189c048c4))
+
 ## [2.3.4](https://github.com/Team-MaRo/wundexpertinplus/compare/2.3.3...2.3.4) (2026-06-24)
 
 
