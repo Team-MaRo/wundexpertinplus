@@ -18,6 +18,8 @@ pnpm test:watch         # vitest in watch mode
 
 OCI image (Nix-built, no Dockerfile): `nix build .#dockerImage && docker load < result && docker run --rm -p 3000:3000 d3strukt0r/wundexpertinplus:latest`.
 
+TypeScript 6 and 7 run side by side, so don't collapse the two aliased devDependencies into one. `@typescript/native` *is* TypeScript 7 and owns the `tsc` binary that `pnpm typecheck` executes; the `typescript` entry is aliased to `@typescript/typescript6` so everything importing the `typescript` *module* gets a 6.x API — typescript-eslint via `@iwf-web/eslint-coding-standard`, plus `@react-router/dev` (peer `^5.1.0 || ^6.0.0`). TypeScript 7.0 deliberately ships no programmatic API (it arrives in 7.1), so a plain `typescript@7` makes `pnpm lint` crash on module load. The 6.x compiler stays reachable as `tsc6`, and `pnpm peers check` reporting an unmet `typescript` peer is expected, since peers match by package name while the alias resolves to `@typescript/typescript6`.
+
 ## Maintenance rules for agents
 
 1. **Keep this file current.** When you change the build pipeline, add or remove a Vite plugin, change how `SITE_HOST` / env vars flow, change CI workflow inputs or outputs, or introduce a new config module, update the relevant section here in the same change set. Don't leave it lagging "for later".
@@ -207,14 +209,14 @@ For a one-off SPA build with a specific host, set `SITE_HOST=example.com SSR=fal
 
 - **Build**: `nix build .#dockerImage` → `./result` is a docker-load-able tarball.
 - **Runtime layout**: app lives at `/opt/wundexpertinplus/{build,node_modules,package.json}`. User `nonroot:65532`. CMD `react-router-serve ./build/server/index.js`. Healthcheck `curl -fsS http://localhost:3000/` every 30 s.
-- **`pnpmDeps.hash`** is a fixed-output hash. Every lockfile change → new hash. First build with a stale hash fails with `specified: X / got: Y` — copy the `got` value in. `.github/scripts/bump-pnpm-hash.sh` automates the swap-to-fakeHash → read-`got:` → write-back cycle; `bump-pnpm-hash.yml` runs it on push.
+- **`pnpmDeps.hash`** is a fixed-output hash. Every lockfile change → new hash. First build with a stale hash fails with `specified: X / got: Y` — copy the `got` value in. The shared `bump-pnpm-hash.sh` automates the swap-to-fakeHash → read-`got:` → write-back cycle; `bump-pnpm-hash.yml` runs it on push.
 
 ## Workflows
 
 - **`ci.yml`** — lint + typecheck + build + tests on every PR / push.
 - **`deploy-gh-pages.yml`** — queries `gh api .../pages` and exports `SITE_HOST` + `BASE_PATH` (custom domain → root; else `html_url` host + project sub-path), runs `SSR=false pnpm build`, uploads via `actions/upload-pages-artifact@v5` → `actions/deploy-pages@v5` on push to `master`. No longer fails on a null cname — a project site at `https://<owner>.github.io/<repo>/` is supported via `BASE_PATH` (Vite `base` + RR `basename`).
 - **`docker.yml`** — multi-arch (`amd64`, `arm64`, `riscv64`) Nix-built OCI image to Docker Hub. The image resolves its host at runtime (resource routes), so the build no longer reads the Pages domain.
-- **`bump-pnpm-hash.yml`** — push-triggered when `pnpm-lock.yaml` / `package.json` changes; runs `.github/scripts/bump-pnpm-hash.sh` to refresh `pnpmDeps.hash` in `flake.nix`. Requires `GH_PAT`.
+- **`bump-pnpm-hash.yml`** — push-triggered when `pnpm-lock.yaml` / `package.json` changes; runs the shared `bump-pnpm-hash.sh` to refresh `pnpmDeps.hash` in `flake.nix`. Requires `GH_PAT`.
 - **`release.yml`** — `googleapis/release-please-action@v5`. Manages `package.json` (`version`) + `flake.nix` (`version = "X.Y.Z"; # x-release-please-version`). Uses `GH_PAT`.
 
 ## Gotchas
@@ -224,7 +226,7 @@ For a one-off SPA build with a specific host, set `SITE_HOST=example.com SSR=fal
 - **`pnpmDeps.hash`** — every `pnpm-lock.yaml` change needs a paired hash bump in `flake.nix`.
 - **Don't reintroduce a `public/CNAME` file.** The host is resolved at build time from the Pages API (Settings → Pages → Custom domain, or the github.io project URL when none is set). Adding a checked-in `CNAME` would create two sources of truth that can drift, and GitHub Actions-mode deploys ignore the file anyway (only branch-publishing mode honors it).
 - **Favicon raster colors need inline attrs, not classes.** If you add a new element to `plaster-plus.svg`, give it a `class="brand-plaster__…"` matching one of the existing rules so the inline-styles pass picks it up. New CSS classes without corresponding rules in the SVG's `<style>` block will rasterise black.
-- **pnpm via Corepack** on host/CI. Production image bypasses Corepack — uses `pkgs.pnpm_10` at build time, ships zero pnpm at runtime.
+- **pnpm via Corepack** on host/CI. Production image bypasses Corepack — uses `pkgs.pnpm_12` at build time, ships zero pnpm at runtime.
 - **Nav `Link` hrefs must include the leading `/`** (e.g. `/#kontakt`). Bare `#kontakt` makes react-router resolve relative to the current pathname.
 - **i18n init is guarded by `isInitialized`.** Changing options in `i18n.ts` requires a full dev-server restart (HMR can't re-run init). YAML *content* changes hot-reload via the `import.meta.hot.accept` hook in the same file.
 - **Don't write `html.dark` or `html.dark &` directly in SCSS** — use `@include dark { ... }` (top-level) or `@include in-dark { ... }` (nested) so the no-JS `prefers-color-scheme` fallback selector is emitted too.

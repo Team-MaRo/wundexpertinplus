@@ -5,13 +5,12 @@ import {reactRouter} from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
 import svgr from 'vite-plugin-svgr';
 import {defineConfig} from 'vitest/config';
-import {copyrightFromLicense} from './app/vite/plugins/copyright-from-license';
-import {faviconRasters} from './app/vite/plugins/favicon-rasters';
-import {robots} from './app/vite/plugins/robots';
-import {sitemap} from './app/vite/plugins/sitemap';
-import {spaFallback} from './app/vite/plugins/spa-fallback';
-import {webManifest} from './app/vite/plugins/web-manifest';
-import {yaml} from './app/vite/plugins/yaml';
+import {copyrightFromLicense} from './app/vite/plugins/copyright-from-license.ts';
+import {faviconRasters} from './app/vite/plugins/favicon-rasters.ts';
+import {robots} from './app/vite/plugins/robots.ts';
+import {sitemap} from './app/vite/plugins/sitemap.ts';
+import {webManifest} from './app/vite/plugins/web-manifest.ts';
+import {yaml} from './app/vite/plugins/yaml.ts';
 
 const WEB_MANIFEST_ICONS = [
   {size: 192, out: 'web-app-manifest-192x192.png', purpose: 'maskable'},
@@ -56,7 +55,7 @@ export default defineConfig({
     // the dev/build pipeline before reactRouter() runs.
     ...(isCloudflare && !isVitest
       ? [
-          cloudflare({viteEnvironment: {name: 'ssr'}})]
+          cloudflare()]
       : []),
     tailwindcss(),
     // Pulls year(s) + holder from LICENSE.txt and exposes them as
@@ -106,10 +105,9 @@ export default defineConfig({
           robots({siteUrl: SITE_URL}),
         ]
       : []),
-    // Copies build/client/index.html → 404.html (GitHub Pages SPA fallback).
-    // Reads build/client itself; SSR builds emit no index.html there → no-op.
-    spaFallback(),
   ],
+  // Worker source maps land in the Build Output, which `cf deploy` uploads.
+  ...(isCloudflare ? {environments: {ssr: {build: {sourcemap: true}}}} : {}),
   resolve: {
     tsconfigPaths: true,
     alias: {

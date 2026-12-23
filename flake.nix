@@ -4,7 +4,7 @@
   inputs = {
     # Branch ref (not SHA): `nix flake update` resolves to the latest commit,
     # and Dependabot's nix ecosystem watches the resulting flake.lock.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Shared scripts + lib helpers. `follows` keeps a duplicate nixpkgs out
     # of flake.lock.
@@ -23,7 +23,7 @@
         default = pkgs.mkShell {
           packages = [
             pkgs.nodejs_24
-            pkgs.pnpm_10
+            pkgs.pnpm_12
             pkgs.curl
             pkgs.cacert
           ];
@@ -39,15 +39,15 @@
 
             nativeBuildInputs = [
               pkgs.nodejs-slim_24
-              pkgs.pnpm_10
+              pkgs.pnpm_12
               pkgs.pnpmConfigHook
             ];
 
             pnpmDeps = pkgs.fetchPnpmDeps {
               inherit (finalAttrs) pname version src;
-              pnpm = pkgs.pnpm_10;
-              fetcherVersion = 3;
-              hash = "sha256-ivJEE1oDDX5RrykIpVJl/cWUfKYBDWgWU8TRrVU7pu8=";
+              pnpm = pkgs.pnpm_12;
+              fetcherVersion = 5;
+              hash = "sha256-wnLwDM+R55hYeZuc6UjjX5Qy5QeWjGItV60U7GeLCdY=";
             };
 
             # Skip fixupPhase. patchShebangs / patchELF would rewrite every
@@ -70,8 +70,13 @@
               pnpm run build
 
               # Drop devDependencies (~280 MB → ~40 MB) and pnpm's CAS mirror
-              # (already hardlinked into the workspace).
-              pnpm prune --prod
+              # (already hardlinked into the workspace). Not `pnpm prune --prod`:
+              # before pnpm 12.15 prune ignores trustLockfile and re-verifies the
+              # lockfile against the registry, which hangs in the sandbox. A prod
+              # install over the existing tree keeps the dev packages in
+              # node_modules/.pnpm, so reinstall from scratch.
+              rm -rf node_modules
+              pnpm install --prod --offline --frozen-lockfile --ignore-scripts
               rm -rf node_modules/.pnpm/node_modules
 
               runHook postBuild
@@ -108,7 +113,6 @@
             brotliSupport = false;
             zstdSupport = false;
             ldapSupport = false;
-            rtmpSupport = false;
             http3Support = false;
             websocketSupport = false;
           };
